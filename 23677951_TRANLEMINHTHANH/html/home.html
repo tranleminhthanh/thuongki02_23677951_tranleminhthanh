@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/bootstrap.css">
+    <script src="../js/jquery-3.7.1.js"></script>
+    <script src="../js/bootstrap.js"></script>
+
+</head>
+
+<body>
+
+    <!-- Banner -->
+    <img src="../IMG/banner1.jpg" class="img-fluid w-100" alt="Banner">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg bg-light border-bottom">
+        <div class="container">
+            <a class="nav-link" href="#">Trang chủ</a>
+            <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#modalForm">Thanh toán</a>
+            <a class="nav-link" href="#">Liên hệ</a>
+        </div>
+    </nav>
+
+    <!-- Tiêu đề và bảng -->
+    <div class="container mt-3">
+        <h3 class="text-center fw-bold">DANH SÁCH KHÁCH THUÊ SÁCH</h3>
+        <table class="table table-bordered text-center mt-3" id="tblData">
+            <thead class="table-light">
+                <tr>
+                    <th>STT</th>
+                    <th>Họ tên</th>
+                    <th>Ngày mượn</th>
+                    <th>Ngày trả</th>
+                    <th>Số ngày</th>
+                    <th>Thể loại</th>
+                    <th>Số lượng</th>
+                    <th>Đơn giá</th>
+                    <th>Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="modalForm">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Thông tin thuê</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <form id="rentForm">
+                        <div class="mb-2">
+                            <label>Họ tên người mượn</label>
+                            <input type="text" class="form-control" id="hoten">
+                            <small id="errHoten" class="text-danger"></small>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col">
+                                <label>Ngày thuê</label>
+                                <input type="date" class="form-control" id="ngayThue">
+                                <small id="errThue" class="text-danger"></small>
+                            </div>
+                            <div class="col">
+                                <label>Ngày trả</label>
+                                <input type="date" class="form-control" id="ngayTra">
+                                <small id="errTra" class="text-danger"></small>
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Số ngày</label>
+                            <input type="number" class="form-control" id="soNgay" readonly>
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Mã sách</label>
+                            <input type="text" class="form-control" id="maSach" placeholder="VD: TN0007 hoặc TT0001">
+                            <small id="errMaSach" class="text-danger"></small>
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Tên sách</label>
+                            <input type="text" class="form-control" id="tenSach">
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Thể loại</label>
+                            <select class="form-select" id="theLoai">
+                  <option value="Thiếu nhi">Thiếu nhi</option>
+                  <option value="Trinh thám">Trinh thám</option>
+                </select>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col">
+                                <label>Số lượng</label>
+                                <input type="number" class="form-control" id="soLuong" value="1" min="1">
+                            </div>
+                            <div class="col">
+                                <label>Giá thuê</label>
+                                <select class="form-select" id="giaThue">
+                    <option value="1000">1 nghìn</option>
+                    <option value="2000">2 nghìn</option>
+                  </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Thành tiền</label>
+                            <input type="text" class="form-control" id="thanhTien" readonly>
+                        </div>
+
+                    </form>
+                </div>
+
+                <div class="modal-footer d-flex justify-content-between">
+                    <button type="button" class="btn btn-success" id="btnThanhToan">Thanh toán</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Hủy</button>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+
+
+    <script>
+        $(function() {
+            // Tính số ngày khi chọn ngày
+            $("#ngayThue, #ngayTra").on("change", function() {
+                const thue = new Date($("#ngayThue").val());
+                const tra = new Date($("#ngayTra").val());
+                if (thue && tra && tra > thue) {
+                    const diff = (tra - thue) / (1000 * 3600 * 24);
+                    $("#soNgay").val(diff);
+                } else $("#soNgay").val("");
+            });
+
+            // Tự tính thành tiền
+            $("#soLuong, #giaThue, #soNgay").on("input change", function() {
+                const soNgay = parseInt($("#soNgay").val()) || 0;
+                const soLuong = parseInt($("#soLuong").val()) || 0;
+                const gia = parseInt($("#giaThue").val()) || 0;
+                $("#thanhTien").val(soNgay * soLuong * gia);
+            });
+
+            // Nút Thanh toán
+            $("#btnThanhToan").click(function() {
+                let valid = true;
+                const hoten = $("#hoten").val().trim();
+                const regexTen = /^([A-Z][a-z]+)(\s[A-Z][a-z]+)+$/;
+
+                if (!regexTen.test(hoten)) {
+                    $("#errHoten").text("Tên phải có ít nhất 2 từ, viết hoa chữ cái đầu.");
+                    valid = false;
+                } else $("#errHoten").text("");
+
+                const thue = new Date($("#ngayThue").val());
+                const tra = new Date($("#ngayTra").val());
+                if (!$("#ngayThue").val() || !$("#ngayTra").val() || tra <= thue) {
+                    $("#errThue").text("Ngày thuê/trả không hợp lệ.");
+                    valid = false;
+                } else {
+                    $("#errThue").text("");
+                    $("#errTra").text("");
+                }
+
+                const ma = $("#maSach").val().trim();
+                const regexMa = /^(TN|TT)\d{4}$/;
+                if (!regexMa.test(ma)) {
+                    $("#errMaSach").text("Mã sách phải có 6 ký tự (TN/TT + 4 số).");
+                    valid = false;
+                } else $("#errMaSach").text("");
+
+                if (!valid) return;
+
+                const stt = $("#tblData tbody tr").length + 1;
+                const row = `
+            <tr>
+              <td>${stt}</td>
+              <td>${hoten}</td>
+              <td>${$("#ngayThue").val()}</td>
+              <td>${$("#ngayTra").val()}</td>
+              <td>${$("#soNgay").val()}</td>
+              <td>${$("#theLoai").val()}</td>
+              <td>${$("#soLuong").val()}</td>
+              <td>${$("#giaThue").val()}</td>
+              <td>${$("#thanhTien").val()}</td>
+            </tr>`;
+                $("#tblData tbody").append(row);
+
+                $("#modalForm").modal("hide");
+                $("#rentForm")[0].reset();
+                $("#soNgay, #thanhTien").val("");
+            });
+        });
+    </script>
+</body>
+
+</html>
+
+</html>
